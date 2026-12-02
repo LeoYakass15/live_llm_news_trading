@@ -1,0 +1,32 @@
+# Runs live.py every morning before the New York open and commits the positions.
+# 12:30 UTC = 7:30 New York in winter, 8:30 in summer. Saturday: only the P&L of Friday.
+name: daily
+
+on:
+  schedule:
+    - cron: "30 12 * * 1-6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt
+      - run: python live.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: commit
+        run: |
+          git config user.name "live-bot"
+          git config user.email "live-bot@users.noreply.github.com"
+          git add live/
+          git commit -m "live $(date -u +%Y-%m-%d)" || echo "nothing new"
+          git push
