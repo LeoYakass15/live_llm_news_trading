@@ -1,0 +1,12 @@
+pandas
+numpy
+requests
+yfinance
+holidays
+anthropic
+pydantic
+transformers
+torch
+matplotlib
+statsmodels
+pyarrow
