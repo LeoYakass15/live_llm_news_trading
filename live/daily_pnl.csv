@@ -1,0 +1,4 @@
+date,method,n_long,n_short,gross,costs,net,spy_open_close
+2026-12-02,llm,0,0,0,0.0,0.0,0.00123
+2026-12-02,finbert,0,0,0,0.0,0.0,0.00123
+2026-12-02,lm,0,0,0,0.0,0.0,0.00123
