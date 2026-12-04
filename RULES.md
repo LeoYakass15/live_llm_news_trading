@@ -33,8 +33,8 @@ average over its headlines of the night.
 - If the API fails for a stock, that stock has no LLM signal that day (no retry with another model).
 
 ## Timing and proof
-- GitHub Actions runs `live.py` at 12:30 UTC (7:30 am New York in winter, 8:30 am in summer),
-  Monday to Saturday. The positions are committed to this repository before the open: the commit
+- GitHub Actions runs `live.py` every trading morning before the open (see the note at the end
+  for the exact times), and on Saturday. The positions are committed to this repository before the open: the commit
   time is the proof that they were known before the market moved.
 - Saturday: only the P&L of Friday.
 
@@ -52,3 +52,14 @@ average over its headlines of the night.
 
 No conclusion before 6 months. With a Sharpe of 2, about 1 year of daily data is needed for a
 t-stat of 2.
+
+## Note of 4 December 2026 (how the code runs, not a change of the rules)
+GitHub started the scheduled runs many hours late in the first week: no run before the open on
+Thursday 3 December (no book that day), and the book of Friday 4 December was written at 3:05 am
+New York. The trading rules above do not change (same window, same 9:25 am limit, same readers,
+same sizing). Only the way the code is started changes:
+- 4 tries every trading morning, at 11:47, 12:27, 13:07 and 13:47 UTC (6:47, 7:27, 8:07 and 8:47 am
+  New York in winter). The first run that finishes writes the book; the later runs do not touch it.
+- A run that starts after 9:25 am New York writes no book.
+- A trading day with no book is written in `live/missed_days.csv` and in `LIVE.md`. It is a
+  missing day, not a day with a P&L of 0.

@@ -1,6 +1,7 @@
 """
-Live track record. GitHub Actions runs this file every morning at 12:30 UTC
-(7:30 New York time in winter, 8:30 in summer), before the 9:30 open. See RULES.md.
+Live track record. GitHub Actions runs this file every morning before the 9:30 New York open,
+with 4 tries between 6:47 and 8:47 New York time (GitHub often starts scheduled runs late).
+The first run writes the book; the later runs see it and only update the P&L. See RULES.md.
 
     python live.py           -> 1) P&L of the past days, 2) today's positions (if the market opens)
     python live.py week      -> summary of the current week, to paste in LIVE.md (Saturday)
@@ -30,6 +31,7 @@ LEG = CAPITAL / 2
 MAX_NAME = 0.05 * CAPITAL    # at most 50 k$ on one stock
 COST_BP = 5                  # per side: I pay it when I buy at the open and again at the close
 LAST_MINUTE = "09:25"        # positions written later than this are not traded
+START = "2026-12-03"         # first trading day of the live track record
 NY = "America/New_York"
 METHODS = ["llm", "finbert", "lm"]
 NAMES = {"llm": "Claude Haiku 5.5", "finbert": "FinBERT", "lm": "LM dictionary"}
@@ -38,6 +40,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LIVE = os.path.join(HERE, "live")
 PNL_FILE = os.path.join(LIVE, "daily_pnl.csv")
 STOCK_FILE = os.path.join(LIVE, "pnl_by_stock.csv")
+MISSED_FILE = os.path.join(LIVE, "missed_days.csv")
 NYSE = holidays.NYSE(years=range(2026, 2031))
 
 
@@ -72,7 +75,10 @@ def morning(now):
         return
     out_pos = os.path.join(LIVE, "positions", f"{today:%Y-%m-%d}.csv")
     if os.path.exists(out_pos):
-        print("Positions already written today.")
+        print("Positions already written today: I only update the P&L.")
+        return
+    if now.strftime("%H:%M") > LAST_MINUTE:
+        print(f"It is {now:%H:%M} in New York, after {LAST_MINUTE}: too late for a book today.")
         return
     universe = pd.read_csv(os.path.join(HERE, "data", "universe.csv"))
     start = (previous_trading_day(today) + pd.Timedelta(hours=16)).tz_convert("UTC")
@@ -153,6 +159,25 @@ def update_pnl(now):
         print(f"{f[:10]}: " + "  ".join(f"{NAMES[r['method']]} {r['net']:+,.0f} $" for r in rows))
 
 
+# ---------------------------------------------------------------- days with no book
+def log_missed_days(now):
+    """A trading day with no positions file (GitHub ran too late, or not at all) is written in
+    live/missed_days.csv. It is not a trade and not a P&L of 0: the day is simply missing."""
+    done = pd.read_csv(MISSED_FILE)["date"].astype(str).tolist() if os.path.exists(MISSED_FILE) else []
+    last = now.normalize().tz_localize(None)
+    if now.strftime("%H:%M") <= LAST_MINUTE:
+        last -= pd.Timedelta(days=1)                     # today can still get its book
+    rows = []
+    for day in pd.bdate_range(START, last):
+        d = f"{day:%Y-%m-%d}"
+        if is_trading_day(day.date()) and d not in done \
+                and not os.path.exists(os.path.join(LIVE, "positions", d + ".csv")):
+            rows.append({"date": d, "reason": "no book before 9:25 NY (GitHub Actions late or skipped)"})
+            print(f"{d}: no book, written in missed_days.csv")
+    if rows:
+        pd.DataFrame(rows).to_csv(MISSED_FILE, mode="a", header=not os.path.exists(MISSED_FILE), index=False)
+
+
 # ---------------------------------------------------------------- weekly summary for LIVE.md
 def stats(net):
     """Sharpe and t-stat of the daily P&L (on the 1 M$ book)."""
@@ -176,6 +201,12 @@ def week(friday):
         s, t = stats(all_m["net"])
         print(f"| {NAMES[m]} | {len(w)} | {w['net'].sum():+,.0f} $ | {all_m['net'].sum():+,.0f} $ | "
               f"{CAPITAL + all_m['net'].sum():,.0f} $ | {s:.2f} | {t:.2f} |")
+    if os.path.exists(MISSED_FILE):
+        missed = pd.read_csv(MISSED_FILE, parse_dates=["date"])
+        missed = missed[(missed["date"] >= monday) & (missed["date"] <= friday)]
+        if len(missed):
+            print("\nDays with no book (GitHub Actions ran too late): "
+                  + ", ".join(f"{d:%A %d}" for d in missed["date"]))
     if os.path.exists(STOCK_FILE):
         st = pd.read_csv(STOCK_FILE, parse_dates=["date"])
         st = st[(st["method"] == "llm") & (st["date"] >= monday) & (st["date"] <= friday)]
@@ -198,3 +229,4 @@ if __name__ == "__main__":
     else:
         morning(now)        # first, because it must be committed before the open
         update_pnl(now)
+        log_missed_days(now)

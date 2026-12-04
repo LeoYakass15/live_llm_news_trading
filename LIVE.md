@@ -12,6 +12,15 @@ are committed before the open ([positions](live/positions/), [headlines and Clau
 
 ---
 
+## Note: Thursday 3 December 2026, no book
+
+GitHub Actions did not start the run before the open on Thursday (scheduled runs can be hours late),
+so there is no book for that day. It is a missing day, not a day at 0. The book of Friday 4 December
+was written at 3:05 am New York, before the open, so it counts. From Monday 7 December the
+workflow tries 4 times every morning (see the note at the end of [RULES.md](RULES.md)).
+
+---
+
 ## Before launch: Wednesday 2 December 2026
 
 The rules, the prompt and the control backtest are published. The first live book is the one
