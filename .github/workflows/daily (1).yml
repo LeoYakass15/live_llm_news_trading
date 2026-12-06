@@ -1,0 +1,45 @@
+# Runs live.py every morning before the New York open and commits the positions.
+# GitHub often starts scheduled runs late (sometimes by hours) or skips them, so there are 4 tries.
+# The first run writes the book of the day; the later runs see it and only update the P&L.
+# Times are UTC. New York in winter: 6:47, 7:27, 8:07, 8:47 am (summer: one hour later).
+# After 9:25 am New York, live.py writes no book (RULES.md). Saturday: only the P&L of Friday.
+name: daily
+
+on:
+  schedule:
+    - cron: "47 11 * * 1-5"
+    - cron: "27 12 * * 1-5"
+    - cron: "7 13 * * 1-5"
+    - cron: "47 13 * * 1-5"
+    - cron: "27 14 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# two runs never at the same time: the second one waits and sees the book of the first one
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt
+      - run: python live.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: commit
+        run: |
+          git config user.name "live-bot"
+          git config user.email "live-bot@users.noreply.github.com"
+          git add live/ LIVE.md README.md
+          git commit -m "live $(date -u +%Y-%m-%d)" || echo "nothing new"
+          git pull --rebase
+          git push
