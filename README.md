@@ -151,9 +151,8 @@ Week by week results: [LIVE.md](LIVE.md). Raw files: [positions](live/positions/
 | Net Sharpe (annualised) | - | - | - |
 | Last week (4 Dec) | +0.09% | -0.06% | +0.19% |
 
-How it runs: GitHub Actions starts `live.py` every trading morning before the open (4 tries
-between 6:47 and 8:47 am New York, because GitHub often starts scheduled runs late), and commits
-the files. Days with no book are listed in `live/missed_days.csv`. The commit time proves the positions were known before
+How it runs: GitHub Actions starts `live.py` every trading morning at 7:15 am New York (an outside alarm, cron-job.org, presses "Run workflow",
+because GitHub's own schedule started the runs hours late), and commits the files. Days with no book are listed in `live/missed_days.csv`. The commit time proves the positions were known before
 the open. With a Sharpe of 2, about one year of daily data is needed for a t-stat of 2, so no
 conclusion before 6 months.
 

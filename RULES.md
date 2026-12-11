@@ -58,8 +58,10 @@ GitHub started the scheduled runs many hours late in the first week: no run befo
 Thursday 3 December (no book that day), and the book of Friday 4 December was written at 3:05 am
 New York. The trading rules above do not change (same window, same 9:25 am limit, same readers,
 same sizing). Only the way the code is started changes:
-- 4 tries every trading morning, at 11:47, 12:27, 13:07 and 13:47 UTC (6:47, 7:27, 8:07 and 8:47 am
-  New York in winter). The first run that finishes writes the book; the later runs do not touch it.
+- From 8 December 2026, the run is started by an outside alarm (cron-job.org) at 7:15 am New York,
+  Monday to Friday, and at 10:00 am on Saturday. GitHub's own schedule is switched off on
+  11 December 2026: it started the runs 8 to 15 hours late, and a late night run wrote the book of
+  Friday 11 December at 1:07 am New York (a valid book, before the open, but with fewer headlines).
 - A run that starts after 9:25 am New York writes no book.
 - A trading day with no book is written in `live/missed_days.csv` and in `LIVE.md`. It is a
   missing day, not a day with a P&L of 0.
