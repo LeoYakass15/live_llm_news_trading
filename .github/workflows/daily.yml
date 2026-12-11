@@ -1,17 +1,11 @@
 # Runs live.py every morning before the New York open and commits the positions.
-# GitHub often starts scheduled runs late (sometimes by hours) or skips them, so there are 4 tries.
-# The first run writes the book of the day; the later runs see it and only update the P&L.
-# Times are UTC. New York in winter: 6:47, 7:27, 8:07, 8:47 am (summer: one hour later).
-# After 9:25 am New York, live.py writes no book (RULES.md). Saturday: only the P&L of Friday.
+# It is started by an outside alarm (cron-job.org) that presses "Run workflow" at 7:15 am New York
+# from Monday to Friday, and at 10:00 am on Saturday (P&L of Friday, weekly line in LIVE.md).
+# GitHub's own schedule is not used: it started the runs 8 to 15 hours late.
+# After 9:25 am New York, live.py writes no book (RULES.md).
 name: daily
 
 on:
-  schedule:
-    - cron: "47 11 * * 1-5"
-    - cron: "27 12 * * 1-5"
-    - cron: "7 13 * * 1-5"
-    - cron: "47 13 * * 1-5"
-    - cron: "27 14 * * 6"
   workflow_dispatch:
 
 permissions:
