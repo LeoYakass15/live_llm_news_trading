@@ -8,6 +8,7 @@ are committed before the open ([positions](live/positions/), [headlines and Clau
 
 | Week ending | Claude, net | FinBERT, net | Dictionary, net | Claude NAV (USD) | Comment |
 |---|---|---|---|---|---|
+| 18 Dec 2026 | -0.18% | -0.85% | -0.04% | 997,609 | 5 days traded; S&P 500 open-to-close +0.81% |
 | 11 Dec 2026 | -0.15% | +0.25% | +0.72% | 999,404 | 4 days traded, no book on Mon 7; S&P 500 open-to-close -1.11% |
 | 4 Dec 2026 | +0.09% | -0.06% | +0.19% | 1,000,902 | 1 day traded, no book on Thu 3; S&P 500 open-to-close -0.82% |
 
