@@ -142,14 +142,14 @@ The three books start on the first trading morning after the rules were publishe
 Week by week results: [LIVE.md](LIVE.md). Raw files: [positions](live/positions/),
 [headlines with Claude's reasons](live/headlines/), [daily P&L](live/daily_pnl.csv).
 
-| Since 3 Dec 2026, updated 18 Dec 2026 | Claude Haiku 5.5 | FinBERT | LM dictionary |
+| Since 3 Dec 2026, updated 25 Dec 2026 | Claude Haiku 5.5 | FinBERT | LM dictionary |
 |---|---|---|---|
-| Days traded | 10 | 10 | 10 |
+| Days traded | 14 | 14 | 14 |
 | Days with no book (GitHub late) | 2 | 2 | 2 |
-| Net P&L since start | -0.24% (-2,391 $) | -0.66% (-6,589 $) | +0.86% (+8,601 $) |
-| NAV (start 1,000,000 USD) | 997,609 | 993,411 | 1,008,601 |
-| Net Sharpe (annualised) | -1.56 | -4.83 | 5.48 |
-| Last week (18 Dec) | -0.18% | -0.85% | -0.04% |
+| Net P&L since start | -1.21% (-12,087 $) | -1.46% (-14,632 $) | +0.19% (+1,885 $) |
+| NAV (start 1,000,000 USD) | 987,913 | 985,368 | 1,001,885 |
+| Net Sharpe (annualised) | -5.43 | -8.35 | 0.88 |
+| Last week (25 Dec) | -0.97% | -0.80% | -0.67% |
 
 How it runs: GitHub Actions starts `live.py` every trading morning at 7:15 am New York (an outside alarm, cron-job.org, presses "Run workflow",
 because GitHub's own schedule started the runs hours late), and commits the files. Days with no book are listed in `live/missed_days.csv`. The commit time proves the positions were known before
